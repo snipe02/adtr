@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma - Materiais Tecnológicos</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Black+Ops+One&family=Inter:wght@400;600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-black text-white min-h-screen flex flex-col overflow-x-hidden">
+
+<aside id="sidebar" class="painel left-0 w-72 p-6 gap-4 -translate-x-full">
+  <button onclick="fechar()" aria-label="Fechar menu" class="self-end text-2xl"><i class="fa-solid fa-xmark"></i></button>
+  <button class="menu" onclick="showView('home')"><i class="fa-solid fa-paper-plane text-green-500"></i>INÍCIO</button>
+  <button class="menu" onclick="showView('products')"><i class="fa-solid fa-paper-plane text-green-500"></i>PRODUTO</button>
+  <button class="menu" onclick="showView('contact')"><i class="fa-solid fa-paper-plane text-green-500"></i>CONTATO</button>
+  <button class="menu" onclick="abrirCarrinho()"><i class="fa-solid fa-cart-shopping text-green-500"></i>CARRINHO</button>
+  <div class="mt-auto text-sm text-zinc-400 space-y-3">
+    <p><i class="fa-solid fa-phone mr-2"></i>(86)994811716</p>
+    <p class="break-all"><i class="fa-solid fa-envelope mr-2"></i>alamberg_silva@hotmail.com</p>
+    <p><i class="fa-solid fa-location-dot mr-2"></i>Barro Duro - Piauí</p>
+  </div>
+</aside>
+<div id="overlay" onclick="fechar()" class="fixed inset-0 bg-black/60 z-40 hidden"></div>
+
+<header class="w-full max-w-6xl mx-auto px-4 pt-6 flex justify-between items-start">
+  <button onclick="abrirMenu()" aria-label="Abrir menu" class="text-3xl"><i class="fa-solid fa-bars"></i></button>
+  <div class="text-center flex-1">
+    <h1 class="logo text-4xl md:text-6xl tracking-widest">PLATAFORMA</h1>
+    <p class="text-xs md:text-sm font-bold uppercase border-b-2 inline-block">Vendas On-line de Materiais Tecnológicos</p>
+  </div>
+  <button onclick="abrirCarrinho()" aria-label="Abrir carrinho" class="relative text-3xl"><i class="fa-solid fa-cart-shopping"></i><span id="badge" class="absolute -top-2 -right-2 bg-green-500 text-black text-xs font-bold rounded-full px-1.5">0</span></button>
+</header>
+
+<main class="w-full max-w-6xl mx-auto px-4 py-8 flex-grow">
+  <section id="view-home" class="view active">
+    <input id="busca-home" class="campo uppercase" placeholder="PESQUISAR PRODUTO">
+    <div class="grid grid-cols-2 gap-10 max-w-2xl mx-auto mt-16">
+      <button class="atalho" onclick="showView('products')"><i class="fa-solid fa-desktop"></i>LOJA</button>
+      <button class="atalho" onclick="toast('Frete grátis para todo o Brasil!')"><i class="fa-solid fa-truck-fast"></i>FRETE GRÁTIS</button>
+      <button class="atalho" onclick="showView('products')"><i class="fa-solid fa-tags"></i>OFERTAS</button>
+      <button class="atalho" onclick="abrirCarrinho()"><i class="fa-solid fa-basket-shopping"></i>COMPRAS</button>
+    </div>
+  </section>
+
+  <section id="view-products" class="view">
+    <input id="busca" class="campo uppercase mb-6" placeholder="PESQUISAR PRODUTO">
+    <div id="cats" class="flex flex-wrap gap-2 mb-8 justify-center"></div>
+    <div id="grid" class="grid grid-cols-2 gap-4"></div>
+    <p id="vazio" class="hidden text-center text-zinc-400 mt-10">Nenhum produto encontrado.</p>
+  </section>
+
+  <section id="view-contact" class="view">
+    <form id="contato" class="max-w-md mx-auto flex flex-col gap-4">
+      <input name="nome" class="campo" placeholder="NOME" required>
+      <input name="email" type="email" class="campo" placeholder="E-MAIL" required>
+      <input name="telefone" type="tel" class="campo" placeholder="TELEFONE">
+      <textarea name="mensagem" class="campo" rows="3" placeholder="MENSAGEM" required></textarea>
+      <label class="font-bold"><input type="checkbox" required class="mr-2">NÃO SOU UM ROBÔ</label>
+      <button class="py-4 border-2 border-green-500 rounded-md text-xl font-bold">ENVIAR</button>
+    </form>
+  </section>
+</main>
+
+<footer class="bg-zinc-950 py-3 text-center text-xs text-zinc-400 font-bold uppercase">Protótipo de Tela da Plataforma de Vendas On-line de Materiais Tecnológicos</footer>
+
+<aside id="cart" class="painel right-0 w-full sm:w-96 p-5 translate-x-full">
+  <div class="flex justify-between text-xl font-bold mb-4"><h2>Carrinho</h2><button onclick="fechar()" aria-label="Fechar"><i class="fa-solid fa-xmark"></i></button></div>
+  <div id="lista" class="flex-1 overflow-y-auto space-y-3"></div>
+  <div class="flex justify-between font-bold text-lg my-4"><span>Total</span><span id="total" class="text-green-500"></span></div>
+  <button id="finalizar" onclick="finalizar()" class="py-3 bg-green-500 text-black font-bold rounded-md disabled:opacity-40">FINALIZAR COMPRA</button>
+  <button onclick="cart=[];render()" class="py-2 text-sm text-zinc-400">Limpar carrinho</button>
+</aside>
+
+<div id="modal" class="fixed inset-0 z-[70] hidden bg-black/85 p-4 overflow-y-auto">
+  <div class="bg-zinc-950 border border-zinc-800 rounded-2xl max-w-md mx-auto p-6 relative">
+    <button onclick="fecharPix()" aria-label="Fechar" class="absolute top-4 right-4 text-2xl"><i class="fa-solid fa-xmark"></i></button>
+    <div id="pagando">
+      <h2 class="text-xl font-bold mb-3"><i class="fa-brands fa-pix text-green-500 mr-2"></i>Pagar com Pix</h2>
+      <p id="aviso" class="text-yellow-200 text-xs mb-3"></p>
+      <div class="flex justify-center mb-3"><div id="qr" class="bg-white p-4 rounded-xl"></div></div>
+      <div class="caixa">Valor a pagar<p id="valor" class="text-2xl font-bold text-green-500"></p></div>
+      <textarea id="codigo" readonly rows="4" onclick="this.select()" class="w-full bg-zinc-800 text-xs p-2 rounded-lg font-mono break-all"></textarea>
+      <button onclick="copiar()" class="w-full my-2 py-2.5 bg-white text-black font-bold rounded-lg">COPIAR CÓDIGO PIX</button>
+      <button id="verificar" onclick="verificar()" class="hidden w-full py-2 bg-zinc-800 text-green-500 rounded-lg text-sm">Verificar pagamento</button>
+      <a id="zap" class="block text-center font-bold mt-3 py-3 rounded-lg bg-green-500 text-black"><i class="fa-brands fa-whatsapp mr-1"></i>Enviar pedido e comprovante por WhatsApp</a>
+    </div>
+    <div id="sucesso" class="hidden text-center py-6 space-y-3">
+      <i class="fa-solid fa-circle-check text-6xl text-green-500"></i>
+      <h2 class="text-2xl font-black text-green-500">PAGO COM SUCESSO!</h2>
+      <p id="recibo" class="text-sm text-zinc-300"></p>
+      <button onclick="fecharPix();showView('products')" class="w-full py-3 bg-green-500 text-black font-bold rounded-xl">Continuar comprando</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" role="status" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] bg-green-500 text-black font-bold text-sm px-6 py-3 rounded-md hidden"></div>
+
+<script src="dados.js"></script>
+<script src="loja.js"></script>
+<script src="pagamento.js"></script>
+
+</body>
+</html>
